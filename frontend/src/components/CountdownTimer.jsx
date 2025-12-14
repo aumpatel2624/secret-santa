@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import AnimatedIcon from './AnimatedIcon';
 import './CountdownTimer.css';
 
 function CountdownTimer({ drawDateTime, isDrawCompleted, socket, eventId }) {
@@ -24,7 +25,10 @@ function CountdownTimer({ drawDateTime, isDrawCompleted, socket, eventId }) {
   if (isDrawCompleted) {
     return (
       <div className="countdown-card completed">
-        <h3>🎉 Names Drawn!</h3>
+        <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '12px' }}>
+          <AnimatedIcon src="https://cdn.lordicon.com/nulclrji.json" trigger="loop" size={50} colors="primary:#e53935,secondary:#ffc107" />
+          <h3>Names Drawn!</h3>
+        </div>
         <p>The Secret Santa drawing is complete!</p>
       </div>
     );

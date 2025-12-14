@@ -1,4 +1,6 @@
 import { useState, useEffect, useRef } from 'react';
+import AnimatedIcon from './AnimatedIcon';
+import { motion } from 'framer-motion';
 import './ChatPanel.css';
 
 function ChatPanel({ messages, onSendMessage, currentUserId }) {
@@ -32,27 +34,36 @@ function ChatPanel({ messages, onSendMessage, currentUserId }) {
   return (
     <div className="chat-panel">
       <div className="chat-header">
-        <h2>💬 Group Chat</h2>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+          <AnimatedIcon src="https://cdn.lordicon.com/fdxqrdfe.json" trigger="hover" size={28} colors="primary:#ffffff,secondary:#fffdd0" />
+          <h2>Group Chat</h2>
+        </div>
         <span className="message-count">{messages.length} messages</span>
       </div>
 
       <div className="messages-container">
         {messages.length === 0 ? (
           <div className="empty-chat">
-            <p>No messages yet. Be the first to say hello! 👋</p>
+            <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '10px' }}>
+              <AnimatedIcon src="https://cdn.lordicon.com/uqpazftn.json" trigger="loop" size={60} colors="primary:#43a047,secondary:#1a4d2e" />
+              <p>No messages yet. Be the first to say hello!</p>
+            </div>
           </div>
         ) : (
           messages.map((msg, idx) => (
-            <div
-              key={idx}
+            <motion.div
+              key={msg._id || idx}
               className={`message ${msg.senderId === currentUserId ? 'own-message' : 'other-message'}`}
+              initial={{ opacity: 0, scale: 0.8 }}
+              animate={{ opacity: 1, scale: 1 }}
+              transition={{ type: "spring", stiffness: 400, damping: 25 }}
             >
               <div className="message-content">
                 <p className="message-sender">{msg.senderName}</p>
                 <p className="message-text">{msg.content}</p>
                 <span className="message-time">{formatTime(msg.timestamp)}</span>
               </div>
-            </div>
+            </motion.div>
           ))
         )}
         <div ref={messagesEndRef} />

@@ -1,6 +1,8 @@
 import { useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
+import { motion } from 'framer-motion';
 import axios from 'axios';
+import AnimatedIcon from '../components/AnimatedIcon';
 import './Auth.css';
 
 function Login({ onLogin }) {
@@ -11,6 +13,7 @@ function Login({ onLogin }) {
   });
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
+  const [showPassword, setShowPassword] = useState(false);
 
   const handleChange = (e) => {
     const { name, value } = e.target;
@@ -41,52 +44,117 @@ function Login({ onLogin }) {
 
   return (
     <div className="auth-container">
-      <div className="auth-card">
+      <motion.div
+        className="auth-card"
+        layoutId="main-content-box"
+        initial={{ opacity: 0, x: 50 }}
+        animate={{ opacity: 1, x: 0 }}
+        exit={{ opacity: 0, x: -50 }}
+        transition={{ type: "spring", stiffness: 300, damping: 30 }}
+      >
         <div className="auth-header">
-          <h1>🎁 Secret Santa</h1>
-          <p>Welcome back!</p>
+          <div style={{ display: 'flex', justifyContent: 'center', marginBottom: '1rem' }}>
+            <AnimatedIcon
+              src="https://raw.githubusercontent.com/nimblehq/Lottie-iOS/master/santa.json"
+              trigger="loop"
+              size={120}
+              colors="primary:#0466c8,secondary:#ffffff"
+            />
+          </div>
+          <motion.h1
+            initial={{ opacity: 0, y: -10 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.4, duration: 0.5 }}
+          >
+            Cigarette Santa
+          </motion.h1>
+          <p>Welcome back! Ready to light one up?</p>
         </div>
 
-        {error && <div className="error-banner">{error}</div>}
+        {error && (
+          <motion.div
+            className="error-banner"
+            initial={{ opacity: 0, height: 0 }}
+            animate={{ opacity: 1, height: 'auto' }}
+          >
+            {error}
+          </motion.div>
+        )}
 
         <form onSubmit={handleSubmit} className="auth-form">
           <div className="form-group">
             <label htmlFor="username">Username</label>
-            <input
-              type="text"
-              id="username"
-              name="username"
-              value={formData.username}
-              onChange={handleChange}
-              placeholder="Enter your username"
-              required
-              disabled={loading}
-            />
+            <div className="password-input-wrapper">
+              <input
+                type="text"
+                id="username"
+                name="username"
+                value={formData.username}
+                onChange={handleChange}
+                placeholder="Enter your username"
+                required
+                disabled={loading}
+              />
+              <div className="input-icon-right">
+                <AnimatedIcon
+                  src="https://cdn.lordicon.com/dxjqoygy.json"
+                  trigger="hover"
+                  size={24}
+                  colors="primary:#979dac,secondary:#0466c8"
+                />
+              </div>
+            </div>
           </div>
 
           <div className="form-group">
             <label htmlFor="password">Password</label>
-            <input
-              type="password"
-              id="password"
-              name="password"
-              value={formData.password}
-              onChange={handleChange}
-              placeholder="Enter your password"
-              required
-              disabled={loading}
-            />
+            <div className="password-input-wrapper">
+              <input
+                type={showPassword ? "text" : "password"}
+                id="password"
+                name="password"
+                value={formData.password}
+                onChange={handleChange}
+                placeholder="Enter your password"
+                required
+                disabled={loading}
+              />
+              <button
+                type="button"
+                className="password-toggle-btn"
+                onClick={() => setShowPassword(!showPassword)}
+                aria-label={showPassword ? "Hide password" : "Show password"}
+              >
+                <AnimatedIcon
+                  src={showPassword ? "https://cdn.lordicon.com/vfczflna.json" : "https://cdn.lordicon.com/fmjvulyw.json"}
+                  trigger="click"
+                  size={24}
+                  colors="primary:#0353a4,secondary:#979dac"
+                  target=".password-toggle-btn"
+                />
+              </button>
+            </div>
           </div>
 
-          <button type="submit" className="btn btn-primary" disabled={loading}>
-            {loading ? 'Logging in...' : 'Login'}
-          </button>
+          <motion.button
+            type="submit"
+            className="btn btn-primary"
+            disabled={loading}
+            whileHover={{ scale: 1.05 }}
+            whileTap={{ scale: 0.95 }}
+          >
+            {loading ? (
+              <span style={{ display: 'flex', alignItems: 'center', gap: '8px', justifyContent: 'center' }}>
+                Loading...
+              </span>
+            ) : 'Login'}
+          </motion.button>
         </form>
 
         <div className="auth-footer">
           <p>Don't have an account? <Link to="/signup">Sign up</Link></p>
         </div>
-      </div>
+      </motion.div>
     </div>
   );
 }

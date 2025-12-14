@@ -2,14 +2,17 @@ import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import axios from 'axios';
 import { io } from 'socket.io-client';
+import { motion } from 'framer-motion';
 import ChatPanel from '../components/ChatPanel';
 import ParticipantsList from '../components/ParticipantsList';
 import CountdownTimer from '../components/CountdownTimer';
 import DrawSection from '../components/DrawSection';
+import AnimatedIcon from '../components/AnimatedIcon';
 import './Dashboard.css';
 
 function Dashboard({ user, onLogout }) {
   const navigate = useNavigate();
+  // ... existing state ...
   const [event, setEvent] = useState(null);
   const [socket, setSocket] = useState(null);
   const [messages, setMessages] = useState([]);
@@ -21,6 +24,7 @@ function Dashboard({ user, onLogout }) {
   const token = localStorage.getItem('token');
 
   useEffect(() => {
+    // ... existing useEffect fetchInitialData ...
     const fetchInitialData = async () => {
       try {
         const headers = { Authorization: `Bearer ${token}` };
@@ -57,6 +61,7 @@ function Dashboard({ user, onLogout }) {
   }, [token]);
 
   useEffect(() => {
+    // ... existing useEffect socket ...
     if (!event) return;
 
     // Connect to WebSocket
@@ -130,6 +135,15 @@ function Dashboard({ user, onLogout }) {
       }
     });
 
+    // Listen for event settings updates (title, draw time)
+    newSocket.on('event_settings_updated', (data) => {
+      setEvent(prev => ({
+        ...prev,
+        title: data.title,
+        drawDateTime: data.drawDateTime
+      }));
+    });
+
     // Start countdown
     if (event.drawDateTime) {
       newSocket.emit('start_countdown', {
@@ -187,15 +201,6 @@ function Dashboard({ user, onLogout }) {
     }
   };
 
-  if (loading) {
-    return (
-      <div className="dashboard-loading">
-        <div className="spinner"></div>
-        <p>Loading event...</p>
-      </div>
-    );
-  }
-
   if (error) {
     return (
       <div className="dashboard-error">
@@ -208,20 +213,43 @@ function Dashboard({ user, onLogout }) {
   }
 
   return (
-    <div className="dashboard">
+    <motion.div
+      className="dashboard"
+      initial={{ opacity: 0, x: 50 }}
+      animate={{ opacity: 1, x: 0 }}
+      exit={{ opacity: 0, x: -50 }}
+      transition={{ type: "spring", stiffness: 300, damping: 30 }}
+    >
       <header className="dashboard-header">
         <div className="header-left">
-          <h1>🎁 {event?.title}</h1>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+            <AnimatedIcon src="https://cdn.lordicon.com/lupuorrc.json" trigger="loop" size={40} colors="primary:#ffc107,secondary:#ffffff" />
+            <h1>Holiday Secret Santa</h1>
+          </div>
         </div>
         <div className="header-right">
-          <span className="user-info">{user?.name}</span>
+          <div className="user-pill" onClick={() => navigate('/profile')} style={{ cursor: 'pointer' }} title="View Profile">
+            {user?.profilePicture ? (
+              <img
+                src={`${import.meta.env.VITE_API_URL || 'http://localhost:5000'}${user.profilePicture}`}
+                alt={user?.name}
+                className="user-avatar-img"
+              />
+            ) : (
+              <div className="user-avatar-small">{user?.name?.charAt(0).toUpperCase()}</div>
+            )}
+            <span className="user-name">{user?.name}</span>
+          </div>
           {user?.role === 'admin' && (
             <button
               className="btn btn-primary btn-sm"
               onClick={() => navigate('/admin/dashboard')}
               title="Admin Dashboard"
             >
-              👑 Admin Panel
+              <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+                <AnimatedIcon src="https://cdn.lordicon.com/qhgmphtg.json" trigger="hover" size={20} colors="primary:#ffffff,secondary:#ffc107" />
+                <span>Admin Panel</span>
+              </div>
             </button>
           )}
           <button className="btn btn-secondary" onClick={onLogout}>
@@ -230,35 +258,55 @@ function Dashboard({ user, onLogout }) {
         </div>
       </header>
 
-      <div className="dashboard-content">
-        <aside className="sidebar">
-          <CountdownTimer
-            drawDateTime={event?.drawDateTime}
-            isDrawCompleted={event?.isDrawCompleted}
-            socket={socket}
-            eventId={event?._id}
-          />
+      <motion.div
+        className="dashboard-content"
+        layoutId="main-content-box"
+      >
+        <motion.aside
+          className="sidebar"
+          initial={{ opacity: 0, x: -20 }}
+          animate={{ opacity: 1, x: 0 }}
+          transition={{ delay: 0.2 }}
+        >
+          {event && (
+            <DrawSection
+              assignment={assignment}
+              isDrawCompleted={event?.isDrawCompleted}
+              onReveal={handleRevealAssignment}
+              onTriggerDraw={handleTriggerDraw}
+              user={user}
+            />
+          )}
 
-          <DrawSection
-            assignment={assignment}
-            isDrawCompleted={event?.isDrawCompleted}
-            onReveal={handleRevealAssignment}
-            onTriggerDraw={handleTriggerDraw}
-            user={user}
-          />
+          <ParticipantsList participants={participants} isLoading={loading} />
+        </motion.aside>
 
-          <ParticipantsList participants={participants} />
-        </aside>
+        <motion.main
+          className="main-content"
+          initial={{ opacity: 0, x: 20 }}
+          animate={{ opacity: 1, x: 0 }}
+          transition={{ delay: 0.3 }}
+        >
+          {/* Countdown Timer - Always above the chat */}
+          {event && (
+            <div className="countdown-above-chat">
+              <CountdownTimer
+                drawDateTime={event?.drawDateTime}
+                isDrawCompleted={event?.isDrawCompleted}
+                socket={socket}
+                eventId={event?._id}
+              />
+            </div>
+          )}
 
-        <main className="main-content">
           <ChatPanel
             messages={messages}
             onSendMessage={handleSendMessage}
             currentUserId={user?.id}
           />
-        </main>
-      </div>
-    </div>
+        </motion.main>
+      </motion.div>
+    </motion.div>
   );
 }
 

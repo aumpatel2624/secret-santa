@@ -45,6 +45,10 @@ const userSchema = new mongoose.Schema({
     index: true
   },
   socketId: String,
+  profilePicture: {
+    type: String,
+    default: null
+  },
   eventId: {
     type: mongoose.Schema.Types.ObjectId,
     ref: 'Event'
@@ -60,7 +64,7 @@ const userSchema = new mongoose.Schema({
 });
 
 // Hash password before saving
-userSchema.pre('save', async function(next) {
+userSchema.pre('save', async function (next) {
   if (!this.isModified('password')) return next();
 
   try {
@@ -73,7 +77,7 @@ userSchema.pre('save', async function(next) {
 });
 
 // Method to compare passwords
-userSchema.methods.comparePassword = async function(enteredPassword) {
+userSchema.methods.comparePassword = async function (enteredPassword) {
   return await bcryptjs.compare(enteredPassword, this.password);
 };
 

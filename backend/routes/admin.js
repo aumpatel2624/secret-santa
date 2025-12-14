@@ -1,6 +1,7 @@
 const express = require('express');
 const User = require('../models/User');
 const Event = require('../models/Event');
+const Assignment = require('../models/Assignment');
 const RoleChangeLog = require('../models/RoleChangeLog');
 const { authenticate, requireAdmin } = require('../middleware/auth');
 
@@ -25,11 +26,15 @@ router.get('/users', authenticate, requireAdmin, async (req, res) => {
       viewers: users.filter(u => u.role === 'viewer').length
     };
 
+    // Get current event
+    const event = await Event.findOne().sort({ createdAt: -1 });
+
     res.json({
       success: true,
       data: {
         users,
-        stats
+        stats,
+        event // Include event data
       }
     });
   } catch (error) {
@@ -139,6 +144,69 @@ router.put('/users/:userId/role', authenticate, requireAdmin, async (req, res) =
     });
   } catch (error) {
     console.error('Error changing role:', error);
+    res.status(500).json({ success: false, error: { message: 'Server error', code: 'SERVER_ERROR' } });
+  }
+});
+
+// PUT /api/admin/event/settings - Update event settings (e.g. draw time)
+router.put('/event/settings', authenticate, requireAdmin, async (req, res) => {
+  try {
+    const { title, drawDateTime } = req.body;
+
+    const event = await Event.findOne().sort({ createdAt: -1 });
+    if (!event) {
+      return res.status(404).json({ success: false, error: { message: 'Event not found' } });
+    }
+
+    if (title) event.title = title;
+    if (drawDateTime) {
+      const date = new Date(drawDateTime);
+      if (isNaN(date.getTime())) {
+        return res.status(400).json({ success: false, error: { message: 'Invalid date format' } });
+      }
+      // Check if date is in the future (optional, but good practice)
+      // if (date <= new Date()) return res.status(400) ... 
+
+      event.drawDateTime = date;
+      event.drawDateTime = date;
+
+      // Reset for new draw: Clear assignments and set incomplete
+      if (date > new Date()) {
+        event.isDrawCompleted = false;
+        await Assignment.deleteMany({ eventId: event._id });
+        console.log(`Assignments cleared for event ${event._id} due to new schedule.`);
+      } else {
+        // If setting to past/now (forcing immediate?), we might still want reset, 
+        // but 'start_countdown' logic handles immediate execution. 
+        // Let's assume any settings update implies a reset is desired.
+        event.isDrawCompleted = false;
+        await Assignment.deleteMany({ eventId: event._id });
+      }
+    }
+
+    event.updatedAt = new Date();
+    await event.save();
+
+    // Broadcast update
+    if (io) {
+      io.emit('event_settings_updated', {
+        title: event.title,
+        drawDateTime: event.drawDateTime,
+        timestamp: new Date()
+      });
+    }
+
+    res.json({
+      success: true,
+      message: 'Event settings updated',
+      data: {
+        _id: event._id,
+        title: event.title,
+        drawDateTime: event.drawDateTime
+      }
+    });
+  } catch (error) {
+    console.error('Error updating settings:', error);
     res.status(500).json({ success: false, error: { message: 'Server error', code: 'SERVER_ERROR' } });
   }
 });

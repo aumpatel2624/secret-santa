@@ -1,58 +1,54 @@
 import { useState } from 'react';
-import RoleBadge from '../RoleBadge';
+import { motion } from 'framer-motion';
+import RoleBadge from '../../components/RoleBadge';
 import RoleChangeModal from './RoleChangeModal';
 import './UserManagementTable.css';
 
+// Variants for staggering
+const containerVariants = {
+  hidden: { opacity: 0 },
+  visible: {
+    opacity: 1,
+    transition: {
+      staggerChildren: 0.05
+    }
+  }
+};
+
+const itemVariants = {
+  hidden: { opacity: 0, y: 10 },
+  visible: { opacity: 1, y: 0 }
+};
+
 function UserManagementTable({ users, stats, onRoleChange, currentUserId }) {
+  // ... state ...
   const [sortBy, setSortBy] = useState('role');
   const [sortOrder, setSortOrder] = useState('asc');
   const [selectedUser, setSelectedUser] = useState(null);
   const [showModal, setShowModal] = useState(false);
 
-  // Sort users
+  // ... sorting logic ...
   const sortedUsers = [...users].sort((a, b) => {
     let compareValue = 0;
-
     if (sortBy === 'role') {
       const roleOrder = { admin: 0, participant: 1, viewer: 2 };
       compareValue = roleOrder[a.role] - roleOrder[b.role];
-      if (compareValue === 0) {
-        compareValue = a.name.localeCompare(b.name);
-      }
+      if (compareValue === 0) compareValue = a.name.localeCompare(b.name);
     } else if (sortBy === 'name') {
       compareValue = a.name.localeCompare(b.name);
     } else if (sortBy === 'status') {
       compareValue = (b.isOnline ? 1 : 0) - (a.isOnline ? 1 : 0);
     }
-
     return sortOrder === 'asc' ? compareValue : -compareValue;
   });
 
-  const handleRoleChangeClick = (user) => {
-    setSelectedUser(user);
-    setShowModal(true);
-  };
-
-  const handleConfirmRoleChange = (newRole) => {
-    if (selectedUser) {
-      onRoleChange(selectedUser._id, newRole);
-    }
-    setShowModal(false);
-    setSelectedUser(null);
-  };
-
-  const handleSort = (column) => {
-    if (sortBy === column) {
-      setSortOrder(sortOrder === 'asc' ? 'desc' : 'asc');
-    } else {
-      setSortBy(column);
-      setSortOrder('asc');
-    }
-  };
+  const handleRoleChangeClick = (user) => { setSelectedUser(user); setShowModal(true); };
+  const handleConfirmRoleChange = (newRole) => { if (selectedUser) onRoleChange(selectedUser._id, newRole); setShowModal(false); setSelectedUser(null); };
+  const handleSort = (column) => { if (sortBy === column) setSortOrder(sortOrder === 'asc' ? 'desc' : 'asc'); else { setSortBy(column); setSortOrder('asc'); } };
 
   return (
     <div className="user-management-table">
-      {/* Header */}
+      {/* ... Header ... */}
       <div className="table-header">
         <div className="header-left">
           <h2>User Management</h2>
@@ -68,29 +64,12 @@ function UserManagementTable({ users, stats, onRoleChange, currentUserId }) {
         )}
       </div>
 
-      {/* Sort Options */}
       <div className="sort-controls">
-        <button
-          className={`sort-btn ${sortBy === 'role' ? 'active' : ''}`}
-          onClick={() => handleSort('role')}
-        >
-          Sort by Role {sortBy === 'role' && (sortOrder === 'asc' ? '↑' : '↓')}
-        </button>
-        <button
-          className={`sort-btn ${sortBy === 'name' ? 'active' : ''}`}
-          onClick={() => handleSort('name')}
-        >
-          Sort by Name {sortBy === 'name' && (sortOrder === 'asc' ? '↑' : '↓')}
-        </button>
-        <button
-          className={`sort-btn ${sortBy === 'status' ? 'active' : ''}`}
-          onClick={() => handleSort('status')}
-        >
-          Sort by Status {sortBy === 'status' && (sortOrder === 'asc' ? '↑' : '↓')}
-        </button>
+        <button className={`sort-btn ${sortBy === 'role' ? 'active' : ''}`} onClick={() => handleSort('role')}>Sort by Role {sortBy === 'role' && (sortOrder === 'asc' ? '↑' : '↓')}</button>
+        <button className={`sort-btn ${sortBy === 'name' ? 'active' : ''}`} onClick={() => handleSort('name')}>Sort by Name {sortBy === 'name' && (sortOrder === 'asc' ? '↑' : '↓')}</button>
+        <button className={`sort-btn ${sortBy === 'status' ? 'active' : ''}`} onClick={() => handleSort('status')}>Sort by Status {sortBy === 'status' && (sortOrder === 'asc' ? '↑' : '↓')}</button>
       </div>
 
-      {/* Table Wrapper */}
       <div className="table-wrapper">
         <table className="user-table">
           <thead>
@@ -104,13 +83,30 @@ function UserManagementTable({ users, stats, onRoleChange, currentUserId }) {
               <th className="col-actions">Actions</th>
             </tr>
           </thead>
-          <tbody>
+          <motion.tbody
+            variants={containerVariants}
+            initial="hidden"
+            animate="visible"
+          >
             {sortedUsers.map((user, index) => (
-              <tr key={user._id} className={user._id === currentUserId ? 'current-user' : ''}>
+              <motion.tr
+                key={user._id}
+                className={user._id === currentUserId ? 'current-user' : ''}
+                variants={itemVariants}
+                transition={{ type: "spring", stiffness: 300, damping: 30 }}
+              >
                 <td className="col-number">{index + 1}</td>
                 <td className="col-name">
                   <div className="user-cell">
-                    <div className="avatar">{user.name.charAt(0).toUpperCase()}</div>
+                    {user.profilePicture ? (
+                      <img
+                        src={`${import.meta.env.VITE_API_URL || 'http://localhost:5000'}${user.profilePicture}`}
+                        alt={user.name}
+                        className="avatar-img"
+                      />
+                    ) : (
+                      <div className="avatar">{user.name.charAt(0).toUpperCase()}</div>
+                    )}
                     <span>{user.name}</span>
                   </div>
                 </td>
@@ -130,29 +126,22 @@ function UserManagementTable({ users, stats, onRoleChange, currentUserId }) {
                   {user._id === currentUserId ? (
                     <span className="action-disabled">—</span>
                   ) : (
-                    <button
-                      className="btn btn-action"
-                      onClick={() => handleRoleChangeClick(user)}
-                    >
+                    <button className="btn btn-action" onClick={() => handleRoleChangeClick(user)}>
                       Change Role
                     </button>
                   )}
                 </td>
-              </tr>
+              </motion.tr>
             ))}
-          </tbody>
+          </motion.tbody>
         </table>
       </div>
 
-      {/* Role Change Modal */}
       {showModal && selectedUser && (
         <RoleChangeModal
           user={selectedUser}
           onConfirm={handleConfirmRoleChange}
-          onCancel={() => {
-            setShowModal(false);
-            setSelectedUser(null);
-          }}
+          onCancel={() => { setShowModal(false); setSelectedUser(null); }}
         />
       )}
     </div>

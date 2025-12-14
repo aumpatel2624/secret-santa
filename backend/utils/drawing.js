@@ -21,12 +21,15 @@ async function performDraw(eventId, participants) {
   }).select('_id role');
 
   const eligibleParticipants = fullParticipants
-    .filter(user => user.role === 'admin' || user.role === 'participant')
+    .filter(user => user.role === 'participant')
     .map(user => user._id);
 
   if (eligibleParticipants.length < 3) {
-    throw new Error('Minimum 3 active participants required for Secret Santa (viewers excluded)');
+    throw new Error('Minimum 3 active participants (excluding admins/viewers) required for drawing');
   }
+
+  // Clear existing assignments for this event (prevent duplicate conflicts)
+  await Assignment.deleteMany({ eventId });
 
   // Shuffle participants
   const shuffled = shuffle(eligibleParticipants);

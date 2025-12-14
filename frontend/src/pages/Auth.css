@@ -3,25 +3,14 @@
   align-items: center;
   justify-content: center;
   min-height: 100vh;
-  background: linear-gradient(135deg, var(--color-cream) 0%, var(--color-light-gold) 100%);
+  background: var(--color-winter-white);
   padding: 20px;
   position: relative;
 }
 
-.auth-container::before {
-  content: '';
-  position: fixed;
-  top: -20%;
-  right: -10%;
-  width: 500px;
-  height: 500px;
-  background: radial-gradient(circle, rgba(212, 165, 116, 0.15) 0%, transparent 70%);
-  pointer-events: none;
-  z-index: 0;
-}
 
 .auth-card {
-  background: var(--color-cream);
+  background: var(--color-pure-white);
   border-radius: 16px;
   box-shadow: var(--shadow-medium);
   padding: 48px 40px;
@@ -50,7 +39,7 @@
 .auth-header h1 {
   font-family: var(--font-display);
   font-size: 2.8rem;
-  color: var(--color-forest);
+  color: var(--color-bright-gold);
   margin-bottom: 12px;
   letter-spacing: -1px;
   font-weight: 800;
@@ -65,7 +54,7 @@
 }
 
 .error-banner {
-  background: linear-gradient(135deg, rgba(139, 58, 58, 0.08) 0%, rgba(212, 165, 116, 0.08) 100%);
+  background: rgba(139, 58, 58, 0.08);
   color: var(--color-burgundy);
   padding: 14px 16px;
   border-radius: 10px;
@@ -102,7 +91,8 @@
   border-radius: 10px;
   font-size: 1rem;
   font-family: var(--font-body);
-  background: var(--color-light-gold);
+  background: #FFFFFF;
+  border: 1px solid #E0E0E0;
   color: var(--color-text-dark);
   transition: var(--transition-smooth);
 }
@@ -115,7 +105,9 @@
   outline: none;
   border-color: var(--color-gold);
   background: white;
-  box-shadow: 0 0 0 4px rgba(212, 165, 116, 0.15);
+  box-shadow: 0 0 0 4px rgba(229, 57, 53, 0.15);
+  /* Santa Red glow */
+  border-color: var(--color-santa-red);
 }
 
 .form-group input:disabled {
@@ -138,7 +130,7 @@
 }
 
 .btn-primary {
-  background: linear-gradient(135deg, var(--color-forest) 0%, var(--color-forest-dark) 100%);
+  background: var(--color-santa-red);
   color: var(--color-cream);
   box-shadow: var(--shadow-soft);
 }
@@ -216,14 +208,14 @@
   cursor: pointer;
 }
 
-.role-option input[type="radio"]:checked + .role-label {
-  background: linear-gradient(135deg, rgba(212, 165, 116, 0.25), rgba(139, 58, 58, 0.08));
+.role-option input[type="radio"]:checked+.role-label {
+  background: rgba(212, 165, 116, 0.15);
   border-color: var(--color-gold);
   border-width: 2px;
   box-shadow: 0 0 0 3px rgba(212, 165, 116, 0.12);
 }
 
-.role-option input[type="radio"]:disabled + .role-label {
+.role-option input[type="radio"]:disabled+.role-label {
   opacity: 0.6;
   cursor: not-allowed;
 }
@@ -242,7 +234,7 @@
 
 .role-label:hover {
   border-color: var(--color-gold);
-  background: linear-gradient(135deg, rgba(212, 165, 116, 0.12), rgba(139, 58, 58, 0.04));
+  background: rgba(212, 165, 116, 0.08);
 }
 
 .role-icon {
@@ -268,4 +260,336 @@
   font-size: 0.8rem;
   font-weight: 400;
   font-family: var(--font-body);
+}
+
+/* Profile Picture Upload Styles */
+.profile-picture-upload {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 8px;
+}
+
+.profile-picture-container {
+  position: relative;
+  width: 100px;
+  height: 100px;
+  border-radius: 50%;
+  cursor: pointer;
+  overflow: hidden;
+  background: linear-gradient(135deg, var(--color-light-gold) 0%, rgba(212, 165, 116, 0.2) 100%);
+  border: 3px dashed rgba(212, 165, 116, 0.5);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: var(--transition-smooth);
+}
+
+.profile-picture-container:hover {
+  border-color: var(--color-gold);
+  background: linear-gradient(135deg, rgba(212, 165, 116, 0.3) 0%, rgba(212, 165, 116, 0.15) 100%);
+}
+
+.profile-picture-container:hover .profile-overlay {
+  opacity: 1;
+}
+
+.profile-preview {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 50%;
+}
+
+.profile-placeholder {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  color: var(--color-text-muted);
+}
+
+.profile-placeholder span {
+  font-size: 0.7rem;
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  color: rgba(26, 77, 46, 0.6);
+}
+
+.profile-overlay {
+  position: absolute;
+  bottom: 0;
+  right: 0;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: var(--color-santa-red);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 0.9;
+  transition: opacity 0.2s;
+  box-shadow: 0 2px 8px rgba(229, 57, 53, 0.4);
+}
+
+.remove-profile-btn {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: var(--color-burgundy);
+  color: white;
+  border: 2px solid white;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 12px;
+  font-weight: bold;
+  box-shadow: 0 2px 8px rgba(139, 58, 58, 0.4);
+  z-index: 10;
+}
+
+.profile-hint {
+  font-size: 0.75rem;
+  color: rgba(26, 77, 46, 0.5);
+  font-family: var(--font-body);
+  margin: 0;
+}
+
+/* Password Toggle Styles */
+.password-input-wrapper {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.password-input-wrapper input {
+  width: 100%;
+  padding-right: 48px;
+  /* Space for the button */
+}
+
+.password-toggle-btn {
+  position: absolute;
+  right: 12px;
+  background: none;
+  border: none;
+  cursor: pointer;
+  font-size: 1.2rem;
+  padding: 4px;
+  color: var(--color-forest);
+  opacity: 0.7;
+  transition: opacity 0.2s;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.password-toggle-btn:hover {
+  opacity: 1;
+}
+
+.password-toggle-btn:focus {
+  outline: none;
+}
+
+.input-icon-right {
+  position: absolute;
+  right: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  opacity: 0.6;
+  pointer-events: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Responsive Styles */
+@media (max-width: 768px) {
+  .auth-container {
+    padding: 16px;
+  }
+
+  .auth-card {
+    padding: 32px 24px;
+    max-width: 100%;
+    border-radius: 12px;
+  }
+
+  .auth-header {
+    margin-bottom: 28px;
+  }
+
+  .auth-header h1 {
+    font-size: 2.2rem;
+  }
+
+  .auth-header p {
+    font-size: 1rem;
+  }
+
+  .auth-form {
+    gap: 18px;
+  }
+
+  .form-group label {
+    font-size: 0.8rem;
+  }
+
+  .form-group input {
+    padding: 11px 14px;
+    font-size: 0.95rem;
+  }
+
+  .btn {
+    padding: 12px 18px;
+    font-size: 0.9rem;
+  }
+
+  .role-label {
+    padding: 12px 14px;
+    gap: 12px;
+  }
+
+  .role-icon {
+    font-size: 1.4rem;
+  }
+
+  .role-text strong {
+    font-size: 0.9rem;
+  }
+
+  .role-text small {
+    font-size: 0.75rem;
+  }
+
+  .profile-picture-container {
+    width: 90px;
+    height: 90px;
+  }
+
+  .profile-overlay {
+    width: 28px;
+    height: 28px;
+  }
+
+  .remove-profile-btn {
+    width: 24px;
+    height: 24px;
+    font-size: 10px;
+  }
+}
+
+@media (max-width: 480px) {
+  .auth-container {
+    padding: 12px;
+  }
+
+  .auth-card {
+    padding: 24px 16px;
+    border-radius: 10px;
+  }
+
+  .auth-card::before {
+    font-size: 1.5rem;
+    top: -8px;
+  }
+
+  .auth-header {
+    margin-bottom: 24px;
+  }
+
+  .auth-header h1 {
+    font-size: 1.8rem;
+  }
+
+  .auth-header p {
+    font-size: 0.9rem;
+  }
+
+  .auth-form {
+    gap: 14px;
+  }
+
+  .form-group {
+    gap: 8px;
+  }
+
+  .form-group label {
+    font-size: 0.75rem;
+  }
+
+  .form-group input {
+    padding: 10px 12px;
+    font-size: 0.9rem;
+    border-radius: 8px;
+  }
+
+  .btn {
+    padding: 10px 16px;
+    font-size: 0.85rem;
+    border-radius: 8px;
+  }
+
+  .auth-footer {
+    margin-top: 20px;
+    font-size: 0.85rem;
+  }
+
+  .role-options {
+    gap: 10px;
+  }
+
+  .role-label {
+    padding: 10px 12px;
+    gap: 10px;
+    border-radius: 8px;
+  }
+
+  .role-icon {
+    font-size: 1.2rem;
+  }
+
+  .role-text strong {
+    font-size: 0.85rem;
+  }
+
+  .role-text small {
+    font-size: 0.7rem;
+  }
+
+  .password-toggle-btn {
+    right: 10px;
+    font-size: 1rem;
+  }
+
+  .profile-picture-container {
+    width: 80px;
+    height: 80px;
+  }
+
+  .profile-placeholder span {
+    font-size: 0.6rem;
+  }
+
+  .profile-overlay {
+    width: 24px;
+    height: 24px;
+  }
+
+  .remove-profile-btn {
+    width: 22px;
+    height: 22px;
+    font-size: 9px;
+  }
+
+  .profile-hint {
+    font-size: 0.65rem;
+  }
 }

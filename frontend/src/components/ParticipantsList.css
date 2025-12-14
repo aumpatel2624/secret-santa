@@ -1,15 +1,15 @@
 .participants-card {
-  background: var(--color-cream);
+  background: #FFFFFF;
   border-radius: 16px;
   padding: 24px;
   box-shadow: var(--shadow-medium);
-  border: 1px solid rgba(212, 165, 116, 0.3);
+  border: 1px solid rgba(229, 57, 53, 0.2);
   animation: fadeInUp 0.6s cubic-bezier(0.4, 0, 0.2, 1) 0.1s both;
 }
 
 .participants-card h3 {
   margin-top: 0;
-  color: var(--color-forest);
+  color: var(--color-holly-green);
   font-family: var(--font-display);
   font-size: 1.4rem;
   margin-bottom: 16px;
@@ -24,8 +24,8 @@
 }
 
 .online-badge {
-  background: linear-gradient(135deg, rgba(26, 77, 46, 0.12) 0%, rgba(212, 165, 116, 0.12) 100%);
-  color: var(--color-forest);
+  background: rgba(229, 57, 53, 0.1);
+  color: var(--color-santa-red);
   padding: 8px 14px;
   border-radius: 20px;
   font-size: 0.8rem;
@@ -75,9 +75,9 @@
   align-items: center;
   gap: 12px;
   padding: 12px;
-  background: linear-gradient(135deg, rgba(212, 165, 116, 0.1) 0%, transparent 100%);
+  background: #FFFFFF;
   border-radius: 10px;
-  border: 1px solid rgba(212, 165, 116, 0.2);
+  border: 1px solid rgba(229, 57, 53, 0.1);
   transition: var(--transition-smooth);
 }
 
@@ -90,14 +90,24 @@
   width: 44px;
   height: 44px;
   border-radius: 50%;
-  background: linear-gradient(135deg, var(--color-forest) 0%, var(--color-forest-dark) 100%);
-  color: var(--color-gold);
+  background: var(--color-santa-red);
+  color: white;
   display: flex;
   align-items: center;
   justify-content: center;
   font-weight: 700;
   flex-shrink: 0;
   font-size: 0.95rem;
+  box-shadow: 0 4px 8px rgba(26, 77, 46, 0.15);
+}
+
+.participant-avatar-img {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  object-fit: cover;
+  flex-shrink: 0;
+  border: 2px solid var(--color-santa-red);
   box-shadow: 0 4px 8px rgba(26, 77, 46, 0.15);
 }
 
@@ -109,7 +119,7 @@
 .participant-name {
   margin: 0;
   font-weight: 600;
-  color: var(--color-forest);
+  color: var(--color-text-dark);
   font-size: 0.95rem;
   font-family: var(--font-body);
   white-space: nowrap;
@@ -138,4 +148,104 @@
 
 .status-indicator.online {
   filter: drop-shadow(0 0 4px rgba(26, 77, 46, 0.4));
+}
+
+/* Responsive Styles */
+@media (max-width: 768px) {
+  .participants-card {
+    padding: 18px;
+    border-radius: 12px;
+  }
+
+  .participants-card h3 {
+    font-size: 1.2rem;
+  }
+
+  .stats {
+    margin-bottom: 16px;
+  }
+
+  .online-badge {
+    padding: 6px 12px;
+    font-size: 0.75rem;
+  }
+
+  .participants-list {
+    max-height: 250px;
+    gap: 8px;
+  }
+
+  .participant-item {
+    padding: 10px;
+    gap: 10px;
+  }
+
+  .participant-avatar {
+    width: 38px;
+    height: 38px;
+    font-size: 0.85rem;
+  }
+
+  .participant-avatar-img {
+    width: 38px;
+    height: 38px;
+  }
+
+  .participant-name {
+    font-size: 0.9rem;
+  }
+
+  .participant-username {
+    font-size: 0.7rem;
+  }
+}
+
+@media (max-width: 480px) {
+  .participants-card {
+    padding: 14px;
+    border-radius: 10px;
+  }
+
+  .participants-card h3 {
+    font-size: 1.1rem;
+  }
+
+  .online-badge {
+    padding: 5px 10px;
+    font-size: 0.7rem;
+  }
+
+  .participants-list {
+    max-height: 200px;
+    gap: 6px;
+  }
+
+  .participant-item {
+    padding: 8px;
+    gap: 8px;
+    border-radius: 8px;
+  }
+
+  .participant-avatar {
+    width: 32px;
+    height: 32px;
+    font-size: 0.8rem;
+  }
+
+  .participant-avatar-img {
+    width: 32px;
+    height: 32px;
+  }
+
+  .participant-name {
+    font-size: 0.85rem;
+  }
+
+  .participant-username {
+    font-size: 0.65rem;
+  }
+
+  .status-indicator {
+    font-size: 0.85rem;
+  }
 }

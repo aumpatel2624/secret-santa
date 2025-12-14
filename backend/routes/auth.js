@@ -1,30 +1,46 @@
 const express = require('express');
 const { body, validationResult } = require('express-validator');
 const jwt = require('jsonwebtoken');
+const fs = require('fs');
+const path = require('path');
 const User = require('../models/User');
 const Event = require('../models/Event');
 const { authenticate } = require('../middleware/auth');
+const upload = require('../middleware/upload');
 
 const router = express.Router();
 
-// Signup
-router.post('/signup', [
-  body('name').trim().isLength({ min: 2, max: 50 }).withMessage('Name must be 2-50 characters'),
-  body('email').isEmail().withMessage('Invalid email format'),
-  body('username')
-    .isLength({ min: 3, max: 20 })
-    .matches(/^[a-zA-Z0-9_]+$/)
-    .withMessage('Username must be 3-20 characters and can only contain alphanumeric characters and underscores'),
-  body('password').isLength({ min: 8 }).withMessage('Password must be at least 8 characters'),
-  body('role').optional().isIn(['participant', 'viewer']).withMessage('Role must be either "participant" or "viewer"')
-], async (req, res) => {
+// Signup with optional profile picture
+router.post('/signup', upload.single('profilePicture'), async (req, res) => {
   try {
-    const errors = validationResult(req);
-    if (!errors.isEmpty()) {
-      return res.status(400).json({ success: false, errors: errors.array() });
+    // Manual validation since we're using multipart/form-data
+    const { name, email, username, password, role } = req.body;
+    const errors = [];
+
+    if (!name || name.length < 2 || name.length > 50) {
+      errors.push({ msg: 'Name must be 2-50 characters', path: 'name' });
+    }
+    if (!email || !/^\w+([.-]?\w+)*@\w+([.-]?\w+)*(\.\w{2,3})+$/.test(email)) {
+      errors.push({ msg: 'Invalid email format', path: 'email' });
+    }
+    if (!username || username.length < 3 || username.length > 20 || !/^[a-zA-Z0-9_]+$/.test(username)) {
+      errors.push({ msg: 'Username must be 3-20 characters and can only contain alphanumeric characters and underscores', path: 'username' });
+    }
+    if (!password || password.length < 8) {
+      errors.push({ msg: 'Password must be at least 8 characters', path: 'password' });
+    }
+    if (role && !['participant', 'viewer'].includes(role)) {
+      errors.push({ msg: 'Role must be either "participant" or "viewer"', path: 'role' });
     }
 
-    const { name, email, username, password, role } = req.body;
+    if (errors.length > 0) {
+      // Delete uploaded file if validation fails
+      if (req.file) {
+        fs.unlinkSync(req.file.path);
+      }
+      return res.status(400).json({ success: false, errors });
+    }
+
 
     // Check if user already exists
     const existingUser = await User.findOne({
@@ -61,7 +77,8 @@ router.post('/signup', [
       email,
       username,
       password,
-      eventId: event._id
+      eventId: event._id,
+      profilePicture: req.file ? `/uploads/profiles/${req.file.filename}` : null
     });
 
     // Determine if this is the first user
@@ -102,11 +119,20 @@ router.post('/signup', [
         name: user.name,
         username: user.username,
         email: user.email,
-        role: user.role
+        role: user.role,
+        profilePicture: user.profilePicture
       },
       isFirstUser
     });
   } catch (error) {
+    // Delete uploaded file if signup fails
+    if (req.file) {
+      try {
+        fs.unlinkSync(req.file.path);
+      } catch (e) {
+        console.error('Error deleting file:', e);
+      }
+    }
     console.error('Signup error:', error);
     res.status(500).json({ success: false, error: { message: 'Server error', code: 'SERVER_ERROR' } });
   }
@@ -150,7 +176,8 @@ router.post('/login', [
         name: user.name,
         username: user.username,
         email: user.email,
-        role: user.role
+        role: user.role,
+        profilePicture: user.profilePicture
       }
     });
   } catch (error) {
@@ -171,11 +198,112 @@ router.get('/me', authenticate, async (req, res) => {
         username: user.username,
         email: user.email,
         role: user.role,
-        isOnline: user.isOnline
+        isOnline: user.isOnline,
+        profilePicture: user.profilePicture
       }
     });
   } catch (error) {
     res.status(500).json({ success: false, error: { message: 'Server error', code: 'SERVER_ERROR' } });
+  }
+});
+
+// Upload/Update profile picture
+router.post('/profile-picture', authenticate, upload.single('profilePicture'), async (req, res) => {
+  try {
+    if (!req.file) {
+      return res.status(400).json({
+        success: false,
+        error: { message: 'No file uploaded', code: 'NO_FILE' }
+      });
+    }
+
+    const user = await User.findById(req.userId);
+    if (!user) {
+      // Delete uploaded file if user not found
+      fs.unlinkSync(req.file.path);
+      return res.status(404).json({
+        success: false,
+        error: { message: 'User not found', code: 'USER_NOT_FOUND' }
+      });
+    }
+
+    // Delete old profile picture if exists
+    if (user.profilePicture) {
+      const oldPath = path.join(__dirname, '..', user.profilePicture);
+      try {
+        if (fs.existsSync(oldPath)) {
+          fs.unlinkSync(oldPath);
+        }
+      } catch (e) {
+        console.error('Error deleting old profile picture:', e);
+      }
+    }
+
+    // Update user with new profile picture
+    const profilePicturePath = `/uploads/profiles/${req.file.filename}`;
+    user.profilePicture = profilePicturePath;
+    user.updatedAt = new Date();
+    await user.save();
+
+    res.json({
+      success: true,
+      profilePicture: profilePicturePath,
+      message: 'Profile picture updated successfully'
+    });
+  } catch (error) {
+    // Delete uploaded file on error
+    if (req.file) {
+      try {
+        fs.unlinkSync(req.file.path);
+      } catch (e) {
+        console.error('Error deleting file:', e);
+      }
+    }
+    console.error('Profile picture upload error:', error);
+    res.status(500).json({
+      success: false,
+      error: { message: 'Failed to update profile picture', code: 'SERVER_ERROR' }
+    });
+  }
+});
+
+// Delete profile picture
+router.delete('/profile-picture', authenticate, async (req, res) => {
+  try {
+    const user = await User.findById(req.userId);
+    if (!user) {
+      return res.status(404).json({
+        success: false,
+        error: { message: 'User not found', code: 'USER_NOT_FOUND' }
+      });
+    }
+
+    // Delete profile picture file if exists
+    if (user.profilePicture) {
+      const filePath = path.join(__dirname, '..', user.profilePicture);
+      try {
+        if (fs.existsSync(filePath)) {
+          fs.unlinkSync(filePath);
+        }
+      } catch (e) {
+        console.error('Error deleting profile picture file:', e);
+      }
+
+      user.profilePicture = null;
+      user.updatedAt = new Date();
+      await user.save();
+    }
+
+    res.json({
+      success: true,
+      message: 'Profile picture removed successfully'
+    });
+  } catch (error) {
+    console.error('Profile picture delete error:', error);
+    res.status(500).json({
+      success: false,
+      error: { message: 'Failed to remove profile picture', code: 'SERVER_ERROR' }
+    });
   }
 });
 

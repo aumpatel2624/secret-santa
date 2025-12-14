@@ -1,10 +1,14 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Secret Santa - Festive Gift Exchange</title>
-  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;800&family=Crimson+Text:ital@0;1&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link
+    href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;800&family=Crimson+Text:ital@0;1&family=Inter:wght@300;400;500;600;700&display=swap"
+    rel="stylesheet">
+  <script src="https://cdn.lordicon.com/lordicon.js"></script>
   <style>
     * {
       margin: 0;
@@ -13,20 +17,42 @@
     }
 
     :root {
-      --color-forest: #1a4d2e;
-      --color-forest-dark: #0f3620;
-      --color-burgundy: #8b3a3a;
-      --color-gold: #d4a574;
-      --color-cream: #faf8f3;
-      --color-light-gold: #f5e6d3;
-      --color-text-dark: #2c1f1f;
-      --color-text-light: #faf8f3;
+      /* User Palette: Smart Blue, Steel Azure, Regal Navy, Prussian Blues, Twilight Indigo, Slates, Cool Steel */
+      --color-forest: #001233;
+      /* Deepest Prussian Blue (Background) */
+      --color-forest-dark: #001845;
+      /* Mid Prussian Blue */
+      --color-burgundy: #0466c8;
+      /* Smart Blue (Primary CTA) */
+      --color-gold: #979dac;
+      /* Cool Steel (Accent/Metallic) */
+      --color-blue: #023e7d;
+      /* Regal Navy (Secondary) */
+      --color-cyan: #0353a4;
+      /* Steel Azure */
+      --color-purple: #5c677d;
+      /* Blue Slate */
+      --color-success: #0466c8;
+      /* Smart Blue (Success) */
+      --color-green-vibrant: #0353a4;
+      /* Steel Azure */
+
+      --color-cream: #FFFFFF;
+      /* White (Cards/Text) */
+      --color-light-gold: #7d8597;
+      /* Slate Grey */
+
+      --color-text-dark: #001233;
+      /* Deepest Prussian Text */
+      --color-text-light: #FFFFFF;
+      /* White Text */
+
       --font-display: 'Playfair Display', serif;
       --font-accent: 'Crimson Text', serif;
       --font-body: 'Inter', sans-serif;
       --transition-smooth: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-      --shadow-soft: 0 8px 24px rgba(26, 77, 46, 0.12);
-      --shadow-medium: 0 12px 32px rgba(26, 77, 46, 0.18);
+      --shadow-soft: 0 8px 24px rgba(0, 0, 0, 0.4);
+      --shadow-medium: 0 12px 32px rgba(0, 0, 0, 0.6);
     }
 
     html {
@@ -35,8 +61,9 @@
 
     body {
       font-family: var(--font-body);
-      background: linear-gradient(135deg, #faf8f3 0%, #f5e6d3 100%);
-      color: var(--color-text-dark);
+      background-color: var(--color-forest);
+      background-image: radial-gradient(circle at 50% 30%, #002855 0%, #001233 100%);
+      color: var(--color-text-light);
       min-height: 100vh;
       position: relative;
       overflow-x: hidden;
@@ -73,8 +100,10 @@
     }
   </style>
 </head>
+
 <body>
   <div id="root"></div>
   <script type="module" src="/src/main.jsx"></script>
 </body>
+
 </html>
