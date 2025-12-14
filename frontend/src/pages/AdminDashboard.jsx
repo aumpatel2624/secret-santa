@@ -8,6 +8,16 @@ import AnimatedIcon from '../components/AnimatedIcon';
 import UserManagementTable from '../components/admin/UserManagementTable';
 import './AdminDashboard.css';
 
+/**
+ * Render the admin dashboard for managing users, monitoring real-time status, and configuring event settings.
+ *
+ * Establishes a WebSocket connection for real-time user role and online-status updates and fetches admin data (users, stats, and event) on mount.
+ *
+ * @param {Object} props.user - The currently authenticated admin user; used for access control and attribution of actions.
+ * @param {Object} props.event - Fallback event data used when server-provided event settings are not yet loaded.
+ * @param {Function} props.onLogout - Callback invoked when the admin chooses to log out.
+ * @returns {JSX.Element} The admin dashboard UI including user management and event overview tabs.
+ */
 function AdminDashboard({ user, event, onLogout }) {
   const navigate = useNavigate();
   const [users, setUsers] = useState([]);
@@ -218,6 +228,24 @@ function AdminDashboard({ user, event, onLogout }) {
   );
 }
 
+/**
+ * Render event settings and participant statistics with an editable scheduled draw time.
+ *
+ * Renders a form for viewing and updating the event's scheduled draw time and status, and displays participant counts with icons.
+ *
+ * @param {Object} props
+ * @param {Object} [props.event] - Event data; uses these fields if present:
+ *   - {string} [title] - Event title.
+ *   - {string} [drawDateTime] - Scheduled draw time as an ISO datetime string.
+ *   - {boolean} [isDrawCompleted] - Whether the draw has completed.
+ * @param {Object} [props.stats] - Participant statistics:
+ *   - {number} admin - Number of admins.
+ *   - {number} participants - Number of participants.
+ *   - {number} viewers - Number of viewers.
+ *   - {number} total - Total number of users.
+ * @param {Function} props.onUpdateSettings - Called when the settings form is submitted; receives an object `{ drawDateTime }` where `drawDateTime` is a `datetime-local` formatted string.
+ * @returns {JSX.Element} The EventOverview UI component.
+ */
 function EventOverview({ event, stats, onUpdateSettings }) {
   // Helper to get current datetime in local ISO format for datetime-local input
   const getCurrentDateTimeLocal = () => {

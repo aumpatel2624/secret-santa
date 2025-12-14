@@ -10,6 +10,23 @@ import './App.css';
 import { AnimatePresence } from 'framer-motion';
 import { useLocation } from 'react-router-dom';
 
+/**
+ * Render animated application routes with authentication and admin access control.
+ *
+ * Renders route definitions wrapped in AnimatePresence so route transitions are animated,
+ * and enforces redirects based on authentication status and admin role.
+ *
+ * @param {Object} props
+ * @param {boolean} props.isAuthenticated - Whether a user is currently authenticated.
+ * @param {function(string, Object):void} props.handleLogin - Handler invoked after a successful login/signup; receives token and user data.
+ * @param {function():void} props.handleLogout - Handler to log the current user out.
+ * @param {Object|null} props.user - Current user object or null when not set.
+ * @param {function(Object|null):void} props.setUser - Setter to update the current user.
+ * @param {Object|null} props.event - Current event object or null when not set.
+ * @param {function(Object|null):void} props.setEvent - Setter to update the current event.
+ * @param {boolean} props.isAdmin - Whether the current user has an admin role.
+ * @returns {JSX.Element} The route tree with animated transitions and access guards.
+ */
 function AnimatedRoutes({ isAuthenticated, handleLogin, handleLogout, user, setUser, event, setEvent, isAdmin }) {
   const location = useLocation();
 
@@ -59,6 +76,16 @@ function AnimatedRoutes({ isAuthenticated, handleLogin, handleLogout, user, setU
   );
 }
 
+/**
+ * Root application component that manages authentication state and renders routing.
+ *
+ * On mount, initializes authentication and current user from localStorage and shows
+ * a loading view until that initialization completes. Exposes handlers that persist
+ * login and logout changes to localStorage and update component state, and passes
+ * authentication, user, event state, and handlers into the router-backed AnimatedRoutes.
+ *
+ * @returns {JSX.Element} The app's root JSX element: a loading view while initializing or a BrowserRouter wrapping AnimatedRoutes.
+ */
 function App() {
   const [isAuthenticated, setIsAuthenticated] = useState(false);
   const [user, setUser] = useState(null);

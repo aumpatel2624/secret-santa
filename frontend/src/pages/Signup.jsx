@@ -5,6 +5,12 @@ import axios from 'axios';
 import AnimatedIcon from '../components/AnimatedIcon';
 import './Auth.css';
 
+/**
+ * Renders the signup form and handles user registration, including optional profile picture selection, client-side validation, and submission.
+ * @param {{ onSignup: (token: string, user: object) => void }} props - Component props.
+ * @param {function(string, object)} props.onSignup - Callback invoked with the authentication token and user object after a successful signup.
+ * @returns {JSX.Element} The Signup React component.
+ */
 function Signup({ onSignup }) {
   const navigate = useNavigate();
   const fileInputRef = useRef(null);

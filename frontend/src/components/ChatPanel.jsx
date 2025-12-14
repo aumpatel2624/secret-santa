@@ -3,6 +3,19 @@ import AnimatedIcon from './AnimatedIcon';
 import { motion } from 'framer-motion';
 import './ChatPanel.css';
 
+/**
+ * Render a group chat panel showing a scrollable list of messages, an input for composing messages, and a send action.
+ *
+ * Auto-scrolls to the latest message when `messages` updates, disables sending empty messages or while a send is in progress,
+ * and formats message timestamps for display.
+ *
+ * @param {Object} props
+ * @param {Array<Object>} props.messages - Array of message objects to display. Each message should contain at least:
+ *   `_id` (optional unique identifier), `senderId`, `senderName`, `content`, and `timestamp`.
+ * @param {function(string): void} props.onSendMessage - Callback invoked with the message text when the user submits a new message.
+ * @param {string|number} props.currentUserId - Identifier of the current user used to mark messages as "own" or "other".
+ * @returns {JSX.Element} The rendered chat panel element.
+ */
 function ChatPanel({ messages, onSendMessage, currentUserId }) {
   const [input, setInput] = useState('');
   const [loading, setLoading] = useState(false);

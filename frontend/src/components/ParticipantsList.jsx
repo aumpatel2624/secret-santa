@@ -15,6 +15,13 @@ const skeletonVariants = {
   }
 };
 
+/**
+ * Render a participants card that displays either a loading skeleton or a list of participants with online status.
+ *
+ * @param {{ _id: string, name: string, username: string, profilePicture?: string, isOnline?: boolean }[]|null|undefined} participants - Array of participant objects (may be null/undefined); each participant may include a profilePicture path and an isOnline flag.
+ * @param {boolean} isLoading - When true, show a skeleton loading UI instead of the participant list.
+ * @returns {JSX.Element} The participants card element: a skeleton placeholder when loading, otherwise a card showing total participants, online count, avatar (image or initial), username, and an online/offline indicator for each participant.
+ */
 function ParticipantsList({ participants, isLoading }) {
   const onlineCount = participants ? participants.filter(p => p.isOnline).length : 0;
 
