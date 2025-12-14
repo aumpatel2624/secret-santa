@@ -5,6 +5,13 @@ import axios from 'axios';
 import AnimatedIcon from '../components/AnimatedIcon';
 import './Profile.css';
 
+/**
+ * Render the user's profile page with picture management, account details, and tips.
+ *
+ * @param {{name?: string, username?: string, email?: string, role?: string, profilePicture?: string}} user - Current user object; fields used: `name`, `username`, `email`, `role`, and `profilePicture`.
+ * @param {(updatedUser: Object) => void} [onUserUpdate] - Optional callback invoked with the updated user object when the profile picture is changed or removed.
+ * @returns {JSX.Element} The Profile page component.
+ */
 function Profile({ user, onUserUpdate }) {
     const navigate = useNavigate();
     const fileInputRef = useRef(null);

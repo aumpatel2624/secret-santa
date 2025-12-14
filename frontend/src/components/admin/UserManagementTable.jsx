@@ -20,6 +20,18 @@ const itemVariants = {
   visible: { opacity: 1, y: 0 }
 };
 
+/**
+ * Render a sortable, animated user management table with role-change controls.
+ *
+ * Displays users in an animated table, supports client-side sorting by role, name, or online status,
+ * highlights the current user, and opens a confirmation modal to change another user's role.
+ *
+ * @param {Object[]} users - Array of user objects. Each object should include at least: `_id`, `name`, `username`, `email`, `role`, `isOnline`, and optionally `profilePicture`.
+ * @param {Object} [stats] - Optional statistics to display in the header: `{ total, admin, participants, viewers }`.
+ * @param {function(string, string): void} onRoleChange - Callback invoked when a role change is confirmed; called with `(userId, newRole)`.
+ * @param {string} currentUserId - ID of the currently signed-in user; that user's row is highlighted and role actions are disabled.
+ * @returns {JSX.Element} The rendered user management table element.
+ */
 function UserManagementTable({ users, stats, onRoleChange, currentUserId }) {
   // ... state ...
   const [sortBy, setSortBy] = useState('role');

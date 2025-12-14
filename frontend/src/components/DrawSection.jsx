@@ -3,6 +3,20 @@ import { motion } from 'framer-motion';
 import AnimatedIcon from './AnimatedIcon';
 import './DrawSection.css';
 
+/**
+ * Render the DrawSection UI reflecting the current draw lifecycle, user role, and assignment data.
+ *
+ * Renders different visual states (waiting, post-draw viewer message, loading assignment, revealed assignment, ready-to-reveal)
+ * and exposes actions for revealing an assignment or triggering the draw when permitted.
+ *
+ * @param {Object} props - Component props.
+ * @param {{isRevealed?: boolean, receiverName?: string, revealedAt?: string|number|null}} props.assignment - Assignment details; may be null while being prepared.
+ * @param {boolean} props.isDrawCompleted - Whether the overall draw process has finished.
+ * @param {() => Promise<void>} props.onReveal - Async callback invoked to reveal the current user's assignment.
+ * @param {() => void} props.onTriggerDraw - Callback invoked by admins to start/trigger the draw.
+ * @param {{role?: string}} props.user - Current user object; role controls admin/viewer behavior (e.g., 'admin', 'viewer').
+ * @returns {JSX.Element} The rendered draw section UI for the current state and user role.
+ */
 function DrawSection({ assignment, isDrawCompleted, onReveal, onTriggerDraw, user }) {
   const [revealed, setRevealed] = useState(false);
   const [loading, setLoading] = useState(false);

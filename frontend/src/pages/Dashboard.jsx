@@ -10,6 +10,17 @@ import DrawSection from '../components/DrawSection';
 import AnimatedIcon from '../components/AnimatedIcon';
 import './Dashboard.css';
 
+/**
+ * Render the main Dashboard UI for the Secret Santa event, managing data loading, real-time updates, and user interactions.
+ *
+ * Manages fetching initial event/participants/messages/assignment, establishes a WebSocket connection for live updates
+ * (messages, participant status, role and event setting changes, draw events), and provides handlers for sending chat messages,
+ * revealing assignments, and triggering the draw. Renders header, sidebar (draw controls and participants), countdown timer, and chat.
+ *
+ * @param {Object} user - Current user object; expected shape includes `id`, `name`, `role`, and optional `profilePicture`.
+ * @param {Function} onLogout - Callback invoked when the user requests to log out.
+ * @returns {JSX.Element} The Dashboard component's rendered UI.
+ */
 function Dashboard({ user, onLogout }) {
   const navigate = useNavigate();
   // ... existing state ...

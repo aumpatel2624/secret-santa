@@ -1,6 +1,14 @@
 import AnimatedIcon from './AnimatedIcon';
 import './RoleBadge.css';
 
+/**
+ * Render a compact role badge showing an animated icon and optional label for a given role.
+ *
+ * @param {Object} props
+ * @param {string} props.role - Role key determining the badge (supported: "admin", "participant", "viewer"); unknown values default to "participant".
+ * @param {boolean} [props.showLabel=true] - Whether to render the textual label next to the icon.
+ * @returns {JSX.Element} A span element containing the role icon and, optionally, the role label.
+ */
 function RoleBadge({ role, showLabel = true }) {
   const roleConfig = {
     admin: {

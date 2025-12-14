@@ -5,6 +5,17 @@ import axios from 'axios';
 import AnimatedIcon from '../components/AnimatedIcon';
 import './Auth.css';
 
+/**
+ * Render the login UI and handle user authentication.
+ *
+ * Renders a controlled username/password form with inline error display, password visibility toggle,
+ * and animated UI elements. On successful authentication the component calls `onLogin` with the
+ * authentication token and user object and navigates to the application root; on failure it displays
+ * the server-provided error message (or a default message).
+ *
+ * @param {(token: string, user: object) => void} onLogin - Callback invoked with the auth token and user object after a successful login.
+ * @returns {JSX.Element} The login form component.
+ */
 function Login({ onLogin }) {
   const navigate = useNavigate();
   const [formData, setFormData] = useState({
