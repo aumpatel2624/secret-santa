@@ -1,0 +1,52 @@
+.role-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: 12px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+  font-family: var(--font-body);
+  white-space: nowrap;
+}
+
+.role-badge-admin {
+  background: linear-gradient(135deg, #FFD700 0%, #FFA500 100%);
+  color: #2c1f1f;
+  box-shadow: 0 2px 8px rgba(255, 215, 0, 0.25);
+}
+
+.role-badge-participant {
+  background: #4A90E2;
+  color: white;
+  box-shadow: 0 2px 8px rgba(74, 144, 226, 0.25);
+}
+
+.role-badge-viewer {
+  background: #95A5A6;
+  color: white;
+  box-shadow: 0 2px 8px rgba(149, 165, 166, 0.25);
+}
+
+.role-badge-icon {
+  font-size: 0.9rem;
+  flex-shrink: 0;
+}
+
+.role-badge-label {
+  font-weight: 600;
+  letter-spacing: 0.5px;
+}
+
+@media (max-width: 768px) {
+  .role-badge {
+    padding: 3px 8px;
+    font-size: 0.7rem;
+  }
+
+  .role-badge-icon {
+    font-size: 0.8rem;
+  }
+}
