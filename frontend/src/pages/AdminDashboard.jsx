@@ -2,7 +2,9 @@ import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import axios from 'axios';
 import io from 'socket.io-client';
+import { motion } from 'framer-motion';
 import RoleBadge from '../components/RoleBadge';
+import AnimatedIcon from '../components/AnimatedIcon';
 import UserManagementTable from '../components/admin/UserManagementTable';
 import './AdminDashboard.css';
 
@@ -10,6 +12,7 @@ function AdminDashboard({ user, event, onLogout }) {
   const navigate = useNavigate();
   const [users, setUsers] = useState([]);
   const [stats, setStats] = useState(null);
+  const [currentEvent, setCurrentEvent] = useState(null); // Local event state
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [activeTab, setActiveTab] = useState('users');
@@ -65,6 +68,9 @@ function AdminDashboard({ user, event, onLogout }) {
         const usersRes = await axios.get('/api/admin/users', { headers });
         setUsers(usersRes.data.data.users);
         setStats(usersRes.data.data.stats);
+        if (usersRes.data.data.event) {
+          setCurrentEvent(usersRes.data.data.event);
+        }
       } catch (err) {
         const errorMsg = err.response?.data?.error?.message || 'Failed to load admin data';
         setError(errorMsg);
@@ -110,13 +116,46 @@ function AdminDashboard({ user, event, onLogout }) {
     }
   };
 
+  const handleUpdateSettings = async (settings) => {
+    try {
+      const headers = { Authorization: `Bearer ${token}` };
+      const response = await axios.put('/api/admin/event/settings', settings, { headers });
+
+      if (response.data.success) {
+        // Emit start_countdown to restart timers across clients/server
+        if (socket) {
+          socket.emit('start_countdown', {
+            eventId: response.data.data._id, // Use ID from response
+            drawDateTime: settings.drawDateTime
+          });
+
+          // Update local event state
+          setCurrentEvent(prev => ({
+            ...prev,
+            ...response.data.data // Merge updated fields
+          }));
+        }
+        alert('Settings updated successfully!');
+      }
+    } catch (err) {
+      console.error('Error updating settings:', err);
+      alert('Failed to update settings');
+    }
+  };
+
   return (
-    <div className="admin-dashboard">
+    <motion.div
+      className="admin-dashboard"
+      initial={{ opacity: 0, x: 50 }}
+      animate={{ opacity: 1, x: 0 }}
+      exit={{ opacity: 0, x: -50 }}
+      transition={{ type: "spring", stiffness: 300, damping: 30 }}
+    >
       {/* Header */}
       <header className="admin-header">
         <div className="admin-header-left">
           <h1>Admin Dashboard</h1>
-          <span className="admin-subtitle">Manage your Secret Santa event</span>
+          <span className="admin-subtitle">Manage your Cigarette Santa event</span>
         </div>
         <div className="admin-header-right">
           <span className="user-badge">
@@ -171,20 +210,52 @@ function AdminDashboard({ user, event, onLogout }) {
               currentUserId={user?.id}
             />
           ) : (
-            <EventOverview event={event} stats={stats} />
+            <EventOverview event={currentEvent || event} stats={stats} onUpdateSettings={handleUpdateSettings} />
           )}
         </div>
       </div>
-    </div>
+    </motion.div>
   );
 }
 
-function EventOverview({ event, stats }) {
+function EventOverview({ event, stats, onUpdateSettings }) {
+  // Helper to get current datetime in local ISO format for datetime-local input
+  const getCurrentDateTimeLocal = () => {
+    const now = new Date();
+    // Adjust for timezone offset to get local time in ISO format
+    const offset = now.getTimezoneOffset() * 60000;
+    return new Date(now - offset).toISOString().slice(0, 16);
+  };
+
+  const [drawDateTime, setDrawDateTime] = useState(
+    event?.drawDateTime
+      ? new Date(event.drawDateTime).toISOString().slice(0, 16)
+      : getCurrentDateTimeLocal()
+  );
+  const [loading, setLoading] = useState(false);
+
+  // Update local state if event prop changes
+  useEffect(() => {
+    if (event?.drawDateTime) {
+      setDrawDateTime(new Date(event.drawDateTime).toISOString().slice(0, 16));
+    } else {
+      // Default to current time if no draw time is set
+      setDrawDateTime(getCurrentDateTimeLocal());
+    }
+  }, [event]);
+
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    setLoading(true);
+    await onUpdateSettings({ drawDateTime });
+    setLoading(false);
+  };
+
   return (
     <div className="event-overview">
       <div className="overview-card">
-        <h2>📅 Event Details</h2>
-        <div className="overview-grid">
+        <h2>📅 Event Settings</h2>
+        <form onSubmit={handleSubmit} className="overview-grid">
           <div className="overview-item">
             <label>Event Title</label>
             <p>{event?.title || 'Secret Santa'}</p>
@@ -195,11 +266,26 @@ function EventOverview({ event, stats }) {
               {event?.isDrawCompleted ? '✅ Completed' : '⏳ Not Started'}
             </p>
           </div>
-          <div className="overview-item">
-            <label>Draw DateTime</label>
-            <p>{event?.drawDateTime ? new Date(event.drawDateTime).toLocaleString() : 'TBD'}</p>
+          <div className="overview-item full-width">
+            <label htmlFor="drawTime">Scheduled Draw Time</label>
+            <div style={{ display: 'flex', gap: '1rem', alignItems: 'center' }}>
+              <input
+                type="datetime-local"
+                id="drawTime"
+                value={drawDateTime}
+                onChange={(e) => setDrawDateTime(e.target.value)}
+                className="form-input"
+                required
+              />
+              <button type="submit" className="btn btn-primary" disabled={loading}>
+                {loading ? 'Updating...' : 'Update Timer'}
+              </button>
+            </div>
+            <small style={{ color: 'var(--color-light-gold)', marginTop: '0.5rem', display: 'block' }}>
+              The draw will automatically trigger at this time.
+            </small>
           </div>
-        </div>
+        </form>
       </div>
 
       <div className="overview-card">
@@ -207,28 +293,36 @@ function EventOverview({ event, stats }) {
         {stats && (
           <div className="stats-grid">
             <div className="stat-box">
-              <div className="stat-icon">👑</div>
+              <div className="stat-icon">
+                <AnimatedIcon src="https://cdn.lordicon.com/qhgmphtg.json" trigger="hover" size={40} colors="primary:#979dac,secondary:#0466c8" />
+              </div>
               <div className="stat-content">
                 <span className="stat-label">Admin</span>
                 <span className="stat-value">{stats.admin}</span>
               </div>
             </div>
             <div className="stat-box">
-              <div className="stat-icon">🎁</div>
+              <div className="stat-icon">
+                <AnimatedIcon src="https://cdn.lordicon.com/lupuorrc.json" trigger="hover" size={40} colors="primary:#0466c8,secondary:#979dac" />
+              </div>
               <div className="stat-content">
                 <span className="stat-label">Participants</span>
                 <span className="stat-value">{stats.participants}</span>
               </div>
             </div>
             <div className="stat-box">
-              <div className="stat-icon">👁️</div>
+              <div className="stat-icon">
+                <AnimatedIcon src="https://cdn.lordicon.com/vfczflna.json" trigger="hover" size={40} colors="primary:#0353a4,secondary:#5c677d" />
+              </div>
               <div className="stat-content">
                 <span className="stat-label">Viewers</span>
                 <span className="stat-value">{stats.viewers}</span>
               </div>
             </div>
             <div className="stat-box">
-              <div className="stat-icon">∑</div>
+              <div className="stat-icon">
+                <AnimatedIcon src="https://cdn.lordicon.com/huwchbks.json" trigger="hover" size={40} colors="primary:#0466c8,secondary:#ffffff" />
+              </div>
               <div className="stat-content">
                 <span className="stat-label">Total Users</span>
                 <span className="stat-value">{stats.total}</span>

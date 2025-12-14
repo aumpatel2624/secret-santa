@@ -1,10 +1,14 @@
-import { useState } from 'react';
+import { useState, useRef } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
+import { motion } from 'framer-motion';
 import axios from 'axios';
+import AnimatedIcon from '../components/AnimatedIcon';
 import './Auth.css';
 
 function Signup({ onSignup }) {
   const navigate = useNavigate();
+  const fileInputRef = useRef(null);
+
   const [formData, setFormData] = useState({
     name: '',
     email: '',
@@ -13,8 +17,12 @@ function Signup({ onSignup }) {
     confirmPassword: '',
     role: 'participant'
   });
+  const [profilePicture, setProfilePicture] = useState(null);
+  const [profilePreview, setProfilePreview] = useState(null);
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
+  const [showPassword, setShowPassword] = useState(false);
+  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
 
   const handleChange = (e) => {
     const { name, value } = e.target;
@@ -23,6 +31,40 @@ function Signup({ onSignup }) {
       [name]: value
     }));
     setError('');
+  };
+
+  const handleProfilePictureChange = (e) => {
+    const file = e.target.files[0];
+    if (file) {
+      // Validate file type
+      const allowedTypes = ['image/jpeg', 'image/jpg', 'image/png', 'image/gif', 'image/webp'];
+      if (!allowedTypes.includes(file.type)) {
+        setError('Please upload a valid image file (JPEG, PNG, GIF, or WebP)');
+        return;
+      }
+
+      // Validate file size (5MB)
+      if (file.size > 5 * 1024 * 1024) {
+        setError('Image size must be less than 5MB');
+        return;
+      }
+
+      setProfilePicture(file);
+      setProfilePreview(URL.createObjectURL(file));
+      setError('');
+    }
+  };
+
+  const handleRemoveProfilePicture = () => {
+    setProfilePicture(null);
+    setProfilePreview(null);
+    if (fileInputRef.current) {
+      fileInputRef.current.value = '';
+    }
+  };
+
+  const handleProfileClick = () => {
+    fileInputRef.current?.click();
   };
 
   const handleSubmit = async (e) => {
@@ -44,19 +86,29 @@ function Signup({ onSignup }) {
     }
 
     try {
-      const response = await axios.post('/api/auth/signup', {
-        name: formData.name,
-        email: formData.email,
-        username: formData.username,
-        password: formData.password,
-        role: formData.role
+      // Use FormData for file upload
+      const submitData = new FormData();
+      submitData.append('name', formData.name);
+      submitData.append('email', formData.email);
+      submitData.append('username', formData.username);
+      submitData.append('password', formData.password);
+      submitData.append('role', formData.role);
+
+      if (profilePicture) {
+        submitData.append('profilePicture', profilePicture);
+      }
+
+      const response = await axios.post('/api/auth/signup', submitData, {
+        headers: {
+          'Content-Type': 'multipart/form-data'
+        }
       });
 
       if (response.data.success) {
         const user = response.data.user;
         const isFirstUser = response.data.isFirstUser;
 
-        // Show welcome message based on role and whether they're first user
+        // Show welcome message
         if (isFirstUser) {
           setError(`Welcome! You are the event organizer (Admin)!`);
           setTimeout(() => {
@@ -76,85 +128,212 @@ function Signup({ onSignup }) {
     }
   };
 
+
   return (
     <div className="auth-container">
-      <div className="auth-card">
+      <motion.div
+        className="auth-card"
+        layoutId="main-content-box"
+        initial={{ opacity: 0, x: 50 }}
+        animate={{ opacity: 1, x: 0 }}
+        exit={{ opacity: 0, x: -50 }}
+        transition={{ type: "spring", stiffness: 300, damping: 30 }}
+      >
         <div className="auth-header">
-          <h1>🎁 Secret Santa</h1>
-          <p>Join the fun!</p>
+          <div style={{ display: 'flex', justifyContent: 'center', marginBottom: '1rem' }}>
+            <AnimatedIcon
+              src="https://raw.githubusercontent.com/nimblehq/Lottie-iOS/master/santa.json"
+              trigger="loop"
+              size={120}
+              colors="primary:#0466c8,secondary:#ffffff"
+            />
+          </div>
+          <h1>Cigarette Santa</h1>
+          <p>Join the crew!</p>
         </div>
 
-        {error && <div className="error-banner">{error}</div>}
+        {error && (
+          <motion.div
+            className="error-banner"
+            initial={{ opacity: 0, height: 0 }}
+            animate={{ opacity: 1, height: 'auto' }}
+          >
+            {error}
+          </motion.div>
+        )}
 
         <form onSubmit={handleSubmit} className="auth-form">
-          <div className="form-group">
-            <label htmlFor="name">Full Name</label>
+          {/* Profile Picture Upload */}
+          <div className="profile-picture-upload">
             <input
-              type="text"
-              id="name"
-              name="name"
-              value={formData.name}
-              onChange={handleChange}
-              placeholder="Enter your full name"
-              required
+              type="file"
+              ref={fileInputRef}
+              onChange={handleProfilePictureChange}
+              accept="image/jpeg,image/jpg,image/png,image/gif,image/webp"
+              style={{ display: 'none' }}
               disabled={loading}
             />
+            <motion.div
+              className="profile-picture-container"
+              onClick={handleProfileClick}
+              whileHover={{ scale: 1.05 }}
+              whileTap={{ scale: 0.95 }}
+            >
+              {profilePreview ? (
+                <>
+                  <img src={profilePreview} alt="Profile preview" className="profile-preview" />
+                  <motion.button
+                    type="button"
+                    className="remove-profile-btn"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      handleRemoveProfilePicture();
+                    }}
+                    whileHover={{ scale: 1.1 }}
+                    whileTap={{ scale: 0.9 }}
+                    aria-label="Remove profile picture"
+                  >
+                    ✕
+                  </motion.button>
+                </>
+              ) : (
+                <div className="profile-placeholder">
+                  <AnimatedIcon
+                    src="https://cdn.lordicon.com/jdalicnn.json"
+                    trigger="hover"
+                    size={48}
+                    colors="primary:#979dac,secondary:#0466c8"
+                  />
+                  <span>Add Photo</span>
+                </div>
+              )}
+              <div className="profile-overlay">
+                <AnimatedIcon
+                  src="https://cdn.lordicon.com/vixtkkbk.json"
+                  trigger="hover"
+                  size={24}
+                  colors="primary:#ffffff"
+                />
+              </div>
+            </motion.div>
+            <p className="profile-hint">Optional: Add a profile picture</p>
+          </div>
+
+          <div className="form-group">
+            <label htmlFor="name">Full Name</label>
+            <div className="password-input-wrapper">
+              <input
+                type="text"
+                id="name"
+                name="name"
+                value={formData.name}
+                onChange={handleChange}
+                placeholder="Enter your full name"
+                required
+                disabled={loading}
+              />
+              <div className="input-icon-right">
+                <AnimatedIcon src="https://cdn.lordicon.com/bgebyztw.json" size={20} colors="primary:#979dac,secondary:#0466c8" />
+              </div>
+            </div>
           </div>
 
           <div className="form-group">
             <label htmlFor="email">Email</label>
-            <input
-              type="email"
-              id="email"
-              name="email"
-              value={formData.email}
-              onChange={handleChange}
-              placeholder="Enter your email"
-              required
-              disabled={loading}
-            />
+            <div className="password-input-wrapper">
+              <input
+                type="email"
+                id="email"
+                name="email"
+                value={formData.email}
+                onChange={handleChange}
+                placeholder="Enter your email"
+                required
+                disabled={loading}
+              />
+              <div className="input-icon-right">
+                <AnimatedIcon src="https://cdn.lordicon.com/diihvcfp.json" size={20} colors="primary:#979dac,secondary:#0466c8" />
+              </div>
+            </div>
           </div>
 
           <div className="form-group">
             <label htmlFor="username">Username</label>
-            <input
-              type="text"
-              id="username"
-              name="username"
-              value={formData.username}
-              onChange={handleChange}
-              placeholder="Choose a username (3-20 chars, alphanumeric + underscore)"
-              required
-              disabled={loading}
-            />
+            <div className="password-input-wrapper">
+              <input
+                type="text"
+                id="username"
+                name="username"
+                value={formData.username}
+                onChange={handleChange}
+                placeholder="Choose a username"
+                required
+                disabled={loading}
+              />
+              <div className="input-icon-right">
+                <AnimatedIcon src="https://cdn.lordicon.com/dxjqoygy.json" size={20} colors="primary:#979dac,secondary:#0466c8" />
+              </div>
+            </div>
           </div>
 
           <div className="form-group">
             <label htmlFor="password">Password</label>
-            <input
-              type="password"
-              id="password"
-              name="password"
-              value={formData.password}
-              onChange={handleChange}
-              placeholder="Minimum 8 characters"
-              required
-              disabled={loading}
-            />
+            <div className="password-input-wrapper">
+              <input
+                type={showPassword ? "text" : "password"}
+                id="password"
+                name="password"
+                value={formData.password}
+                onChange={handleChange}
+                placeholder="Minimum 8 characters"
+                required
+                disabled={loading}
+              />
+              <button
+                type="button"
+                className="password-toggle-btn"
+                onClick={() => setShowPassword(!showPassword)}
+                aria-label={showPassword ? "Hide password" : "Show password"}
+              >
+                <AnimatedIcon
+                  src={showPassword ? "https://cdn.lordicon.com/vfczflna.json" : "https://cdn.lordicon.com/fmjvulyw.json"}
+                  trigger="click"
+                  size={24}
+                  colors="primary:#0353a4,secondary:#979dac"
+                  target=".password-toggle-btn"
+                />
+              </button>
+            </div>
           </div>
 
           <div className="form-group">
             <label htmlFor="confirmPassword">Confirm Password</label>
-            <input
-              type="password"
-              id="confirmPassword"
-              name="confirmPassword"
-              value={formData.confirmPassword}
-              onChange={handleChange}
-              placeholder="Confirm your password"
-              required
-              disabled={loading}
-            />
+            <div className="password-input-wrapper">
+              <input
+                type={showConfirmPassword ? "text" : "password"} // Fixed: was hardcoded type="text"
+                id="confirmPassword"
+                name="confirmPassword"
+                value={formData.confirmPassword}
+                onChange={handleChange}
+                placeholder="Confirm your password"
+                required
+                disabled={loading}
+              />
+              <button
+                type="button"
+                className="password-toggle-btn"
+                onClick={() => setShowConfirmPassword(!showConfirmPassword)}
+                aria-label={showConfirmPassword ? "Hide password" : "Show password"}
+              >
+                <AnimatedIcon
+                  src={showConfirmPassword ? "https://cdn.lordicon.com/vfczflna.json" : "https://cdn.lordicon.com/fmjvulyw.json"}
+                  trigger="click"
+                  size={24}
+                  colors="primary:#0353a4,secondary:#979dac"
+                  target=".password-toggle-btn"
+                />
+              </button>
+            </div>
           </div>
 
           <div className="form-group role-selection">
@@ -171,7 +350,9 @@ function Signup({ onSignup }) {
                   disabled={loading}
                 />
                 <label htmlFor="participant" className="role-label">
-                  <span className="role-icon">🎁</span>
+                  <span className="role-icon">
+                    <AnimatedIcon src="https://cdn.lordicon.com/lupuorrc.json" size={40} colors="primary:#0466c8,secondary:#979dac" />
+                  </span>
                   <span className="role-text">
                     <strong>Participant</strong>
                     <small>Join the gift exchange</small>
@@ -190,7 +371,9 @@ function Signup({ onSignup }) {
                   disabled={loading}
                 />
                 <label htmlFor="viewer" className="role-label">
-                  <span className="role-icon">👁️</span>
+                  <span className="role-icon">
+                    <AnimatedIcon src="https://cdn.lordicon.com/tyouncul.json" size={40} colors="primary:#5c677d,secondary:#979dac" />
+                  </span>
                   <span className="role-text">
                     <strong>Viewer</strong>
                     <small>Watch without participating</small>
@@ -200,15 +383,21 @@ function Signup({ onSignup }) {
             </div>
           </div>
 
-          <button type="submit" className="btn btn-primary" disabled={loading}>
+          <motion.button
+            type="submit"
+            className="btn btn-primary"
+            disabled={loading}
+            whileHover={{ scale: 1.02 }}
+            whileTap={{ scale: 0.98 }}
+          >
             {loading ? 'Creating account...' : 'Sign Up'}
-          </button>
+          </motion.button>
         </form>
 
         <div className="auth-footer">
           <p>Already have an account? <Link to="/login">Login</Link></p>
         </div>
-      </div>
+      </motion.div>
     </div>
   );
 }

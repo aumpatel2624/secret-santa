@@ -13,7 +13,7 @@
 
 .header-left h2 {
   font-family: var(--font-display);
-  color: var(--color-forest);
+  color: var(--color-dark-navy);
   margin: 0 0 4px 0;
   font-size: 1.8rem;
 }
@@ -40,7 +40,7 @@
 }
 
 .stat-item strong {
-  color: var(--color-forest);
+  color: var(--color-santa-red);
   font-weight: 700;
 }
 
@@ -67,7 +67,7 @@
 .sort-btn:hover {
   background: rgba(212, 165, 116, 0.2);
   border-color: var(--color-gold);
-  color: var(--color-forest);
+  color: var(--color-dark-navy);
 }
 
 .sort-btn.active {
@@ -87,12 +87,12 @@
 .user-table {
   width: 100%;
   border-collapse: collapse;
-  background: white;
+  background: var(--color-pure-white);
   font-size: 0.95rem;
 }
 
 .user-table thead {
-  background: linear-gradient(135deg, var(--color-forest) 0%, var(--color-forest-dark) 100%);
+  background: var(--color-dark-navy);
   color: var(--color-cream);
   font-weight: 600;
   text-transform: uppercase;
@@ -145,7 +145,7 @@
   width: 40px;
   height: 40px;
   border-radius: 50%;
-  background: linear-gradient(135deg, var(--color-forest) 0%, var(--color-forest-dark) 100%);
+  background: var(--color-dark-navy);
   color: var(--color-gold);
   display: flex;
   align-items: center;
@@ -153,6 +153,15 @@
   font-weight: 700;
   flex-shrink: 0;
   font-size: 1.1rem;
+}
+
+.avatar-img {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  object-fit: cover;
+  flex-shrink: 0;
+  border: 2px solid var(--color-gold);
 }
 
 .col-username {
@@ -167,14 +176,14 @@
 }
 
 .col-email a {
-  color: var(--color-burgundy);
+  color: var(--color-santa-red);
   text-decoration: none;
   transition: var(--transition-smooth);
 }
 
 .col-email a:hover {
   text-decoration: underline;
-  color: var(--color-forest);
+  color: var(--color-holly-green);
 }
 
 .col-role {
@@ -194,7 +203,7 @@
 }
 
 .status-indicator.online {
-  color: var(--color-forest);
+  color: var(--color-holly-green);
 }
 
 .status-indicator.offline {
@@ -208,7 +217,7 @@
 
 .btn-action {
   padding: 6px 12px;
-  background: var(--color-forest);
+  background: var(--color-dark-navy);
   color: white;
   border: none;
   border-radius: 6px;
@@ -222,7 +231,8 @@
 }
 
 .btn-action:hover {
-  background: var(--color-forest-dark);
+  background: #283593;
+  /* Lighter navy for hover */
   transform: translateY(-2px);
   box-shadow: 0 4px 12px rgba(26, 77, 46, 0.2);
 }
@@ -292,6 +302,11 @@
     width: 36px;
     height: 36px;
     font-size: 1rem;
+  }
+
+  .avatar-img {
+    width: 36px;
+    height: 36px;
   }
 
   .btn-action {

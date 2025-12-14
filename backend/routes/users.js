@@ -8,7 +8,7 @@ const router = express.Router();
 router.get('/', authenticate, async (req, res) => {
   try {
     const user = await User.findById(req.userId);
-    const participants = await User.find({ eventId: user.eventId }).select('name username isOnline');
+    const participants = await User.find({ eventId: user.eventId }).select('name username isOnline profilePicture');
 
     const sorted = participants.sort((a, b) => {
       if (a.isOnline !== b.isOnline) {

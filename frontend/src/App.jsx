@@ -4,7 +4,60 @@ import Login from './pages/Login';
 import Signup from './pages/Signup';
 import Dashboard from './pages/Dashboard';
 import AdminDashboard from './pages/AdminDashboard';
+import Profile from './pages/Profile';
 import './App.css';
+
+import { AnimatePresence } from 'framer-motion';
+import { useLocation } from 'react-router-dom';
+
+function AnimatedRoutes({ isAuthenticated, handleLogin, handleLogout, user, setUser, event, setEvent, isAdmin }) {
+  const location = useLocation();
+
+  return (
+    <AnimatePresence mode="wait">
+      <Routes location={location} key={location.pathname}>
+        <Route
+          path="/login"
+          element={isAuthenticated ? <Navigate to="/" /> : <Login onLogin={handleLogin} />}
+        />
+        <Route
+          path="/signup"
+          element={isAuthenticated ? <Navigate to="/" /> : <Signup onSignup={handleLogin} />}
+        />
+        <Route
+          path="/admin/dashboard"
+          element={
+            isAuthenticated && isAdmin ? (
+              <AdminDashboard user={user} event={event} onLogout={handleLogout} />
+            ) : (
+              <Navigate to="/" />
+            )
+          }
+        />
+        <Route
+          path="/"
+          element={
+            isAuthenticated ? (
+              <Dashboard user={user} event={event} onSetEvent={setEvent} onLogout={handleLogout} />
+            ) : (
+              <Navigate to="/login" />
+            )
+          }
+        />
+        <Route
+          path="/profile"
+          element={
+            isAuthenticated ? (
+              <Profile user={user} onUserUpdate={setUser} />
+            ) : (
+              <Navigate to="/login" />
+            )
+          }
+        />
+      </Routes>
+    </AnimatePresence>
+  );
+}
 
 function App() {
   const [isAuthenticated, setIsAuthenticated] = useState(false);
@@ -52,36 +105,16 @@ function App() {
 
   return (
     <BrowserRouter>
-      <Routes>
-        <Route
-          path="/login"
-          element={isAuthenticated ? <Navigate to="/" /> : <Login onLogin={handleLogin} />}
-        />
-        <Route
-          path="/signup"
-          element={isAuthenticated ? <Navigate to="/" /> : <Signup onSignup={handleLogin} />}
-        />
-        <Route
-          path="/admin/dashboard"
-          element={
-            isAuthenticated && isAdmin ? (
-              <AdminDashboard user={user} event={event} onLogout={handleLogout} />
-            ) : (
-              <Navigate to="/" />
-            )
-          }
-        />
-        <Route
-          path="/"
-          element={
-            isAuthenticated ? (
-              <Dashboard user={user} event={event} onSetEvent={setEvent} onLogout={handleLogout} />
-            ) : (
-              <Navigate to="/login" />
-            )
-          }
-        />
-      </Routes>
+      <AnimatedRoutes
+        isAuthenticated={isAuthenticated}
+        handleLogin={handleLogin}
+        handleLogout={handleLogout}
+        user={user}
+        setUser={setUser}
+        event={event}
+        setEvent={setEvent}
+        isAdmin={isAdmin}
+      />
     </BrowserRouter>
   );
 }

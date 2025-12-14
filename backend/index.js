@@ -4,6 +4,7 @@ const http = require('http');
 const { Server: SocketIOServer } = require('socket.io');
 const mongoose = require('mongoose');
 const cors = require('cors');
+const path = require('path');
 
 const authRoutes = require('./routes/auth');
 const eventRoutes = require('./routes/events');
@@ -29,6 +30,9 @@ const io = new SocketIOServer(server, {
 // Middleware
 app.use(cors());
 app.use(express.json());
+
+// Serve uploaded files statically
+app.use('/uploads', express.static(path.join(__dirname, 'uploads')));
 
 // Connect to MongoDB
 mongoose.connect(process.env.MONGODB_URI || 'mongodb://localhost:27017/secret-santa', {
@@ -116,57 +120,60 @@ io.on('connection', (socket) => {
     }
   });
 
-  // Trigger draw (admin only - simplified for V1)
+  // Standalone draw execution function
+  const executeDraw = async (eventId) => {
+    const event = await Event.findById(eventId).populate('participants', '_id role');
+
+    if (event.isDrawCompleted) {
+      return { success: false, message: 'Draw already completed' };
+    }
+
+    // Filter to included ONLY 'participant' role (Admins and Viewers excluded)
+    const eligibleParticipants = event.participants
+      .filter(p => p.role === 'participant')
+      .map(p => p._id);
+
+    // Check minimum participants
+    if (eligibleParticipants.length < 3) {
+      throw new Error('Minimum 3 active participants required (admins/viewers excluded)');
+    }
+
+    await performDraw(eventId, eligibleParticipants);
+
+    // Mark event as draw completed
+    event.isDrawCompleted = true;
+    event.updatedAt = new Date();
+    await event.save();
+
+    // Broadcast completion messages
+    // Participants: Get reveal message
+    // Admins & Viewers: Get general completion message
+    event.participants.forEach(participant => {
+      const socketId = userSockets.get(participant._id.toString());
+      if (!socketId) return;
+
+      if (participant.role === 'participant') {
+        io.to(socketId).emit('draw_complete', {
+          message: 'Secret Santa draw complete! Click "Reveal My Assignment" to see who you got.',
+          timestamp: new Date()
+        });
+      } else {
+        // Admins and Viewers
+        io.to(socketId).emit('draw_complete', {
+          message: 'Secret Santa draw completed! Participants have received their assignments.',
+          timestamp: new Date()
+        });
+      }
+    });
+
+    console.log(`Draw completed for event ${eventId}`);
+    return { success: true };
+  };
+
+  // Trigger draw (admin only)
   socket.on('trigger_draw', async (data) => {
     try {
-      const { eventId } = data;
-      const event = await Event.findById(eventId).populate('participants', '_id role');
-
-      if (event.isDrawCompleted) {
-        socket.emit('draw_error', { message: 'Draw already completed' });
-        return;
-      }
-
-      // Filter to only include admin and participant roles (exclude viewers)
-      const eligibleParticipants = event.participants
-        .filter(p => p.role === 'admin' || p.role === 'participant')
-        .map(p => p._id);
-
-      // Check minimum participants
-      if (eligibleParticipants.length < 3) {
-        socket.emit('draw_error', { message: 'Minimum 3 active participants required (viewers excluded)' });
-        return;
-      }
-
-      await performDraw(eventId, eligibleParticipants);
-
-      // Mark event as draw completed
-      event.isDrawCompleted = true;
-      event.updatedAt = new Date();
-      await event.save();
-
-      // Send role-based messages
-      // Participants and admins get assignment reveal message
-      event.participants.forEach(participant => {
-        if (participant.role === 'admin' || participant.role === 'participant') {
-          io.to(userSockets.get(participant._id.toString())).emit('draw_complete', {
-            message: 'Secret Santa draw complete! Click "Reveal My Assignment" to see who you got.',
-            timestamp: new Date()
-          });
-        }
-      });
-
-      // Viewers get a different message
-      event.participants.forEach(participant => {
-        if (participant.role === 'viewer') {
-          io.to(userSockets.get(participant._id.toString())).emit('draw_complete', {
-            message: 'Secret Santa draw completed! Participants have received their assignments.',
-            timestamp: new Date()
-          });
-        }
-      });
-
-      console.log(`Draw completed for event ${eventId}`);
+      await executeDraw(data.eventId);
     } catch (error) {
       console.error('Error in trigger_draw:', error);
       socket.emit('draw_error', { message: error.message || 'Drawing failed' });
@@ -195,7 +202,10 @@ io.on('connection', (socket) => {
           io.to(`event_${eventId}`).emit('timer_reached', { message: 'Draw time! Initiating automatic draw...' });
 
           // Auto-trigger draw
-          socket.emit('trigger_draw', { eventId });
+          executeDraw(eventId).catch(err => {
+            console.error('Auto-execution of draw failed:', err);
+            io.to(`event_${eventId}`).emit('draw_error', { message: 'Automatic draw failed. Please check admin panel.' });
+          });
         } else {
           const days = Math.floor(diff / (1000 * 60 * 60 * 24));
           const hours = Math.floor((diff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
